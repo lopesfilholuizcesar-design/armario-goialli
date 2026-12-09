@@ -110,6 +110,10 @@ Nessa versão some tudo o que é divisão entre os sócios (cartões, tabela e g
 grupo Sócios das Premissas, aba Sócios do Excel). As telas **Jalles sócio** e **Negociação** e o menu ⋯
 também ficam escondidos, e a linha "Winston" aparece como "Investimento inicial".
 
+Nessa versão a tela **Potencial para o Jalles** aparece logo depois do Painel: quanto ele recebe como sócio
+(capital, por mês, em 24 meses, parte do caixa e quando o capital volta), a comparação com o adiantamento e o
+que a Goialli fatura com os produtos feitos com o cogumelo. Na versão completa ela fica depois de Jalles sócio.
+
 O modo fica ativo na aba até ela ser fechada. Para voltar à versão completa na mesma aba, abra com
 `?completo`. Os números são os mesmos dos cenários salvos no aparelho.
 

@@ -11,6 +11,7 @@ import Jalles from './telas/Jalles'
 import Comparador from './telas/Comparador'
 import Negociacao from './telas/Negociacao'
 import Guia from './telas/Guia'
+import Potencial from './telas/Potencial'
 import { MODO_JALLES } from './lib/modo'
 
 interface Tela {
@@ -20,14 +21,18 @@ interface Tela {
   C: ComponentType<{ ir: (id: string) => void }>
 }
 
+const POTENCIAL: Tela = { id: 'potencial', rotulo: 'Potencial para o Jalles', curto: 'Potencial', C: Potencial }
+
 export const TELAS: Tela[] = [
   { id: 'painel', rotulo: 'Painel', curto: 'Painel', C: Painel },
+  ...(MODO_JALLES ? [POTENCIAL] : []),
   { id: 'premissas', rotulo: 'Premissas', curto: 'Premissas', C: Premissas },
   { id: 'orcamento', rotulo: 'Orçamento', curto: 'Orçamento', C: Orcamento },
   { id: 'producao', rotulo: 'Produção e capacidade', curto: 'Produção', C: Producao },
   { id: 'mes', rotulo: 'Mês típico', curto: 'Mês típico', C: MesTipico },
   { id: 'fluxo', rotulo: 'Fluxo mensal', curto: 'Fluxo', C: Fluxo },
   { id: 'jalles', rotulo: 'Jalles sócio', curto: 'Jalles', C: Jalles },
+  ...(MODO_JALLES ? [] : [POTENCIAL]),
   { id: 'comparador', rotulo: 'Comparar cenários', curto: 'Comparar', C: Comparador },
   { id: 'negociacao', rotulo: 'Negociação', curto: 'Negociação', C: Negociacao },
   { id: 'guia', rotulo: 'Guia', curto: 'Guia', C: Guia },

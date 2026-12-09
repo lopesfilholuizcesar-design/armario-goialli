@@ -163,3 +163,30 @@ export function GraficoComparacao({ series }: { series: SerieComparacao[] }) {
     </Caixa>
   )
 }
+
+/** Quanto o investidor recebe por mês, o acumulado e a linha do capital investido. */
+export function GraficoPotencial({ dados, capital, nome }: { dados: { mes: string; mensal: number; acumulado: number }[]; capital: number; nome: string }) {
+  const d = dados.map((x) => ({ mes: x.mes, [`${nome} recebe no mês`]: x.mensal, 'Acumulado recebido': x.acumulado }))
+  return (
+    <Caixa titulo={`O que o ${nome} recebe, mês a mês`} altura={280}>
+      <ComposedChart data={d} margin={{ top: 4, right: 8, left: 4, bottom: 0 }}>
+        <CartesianGrid stroke="#e2e8f0" vertical={false} />
+        <XAxis dataKey="mes" tick={eixo} interval="preserveStartEnd" tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
+        <YAxis tick={eixo} tickFormatter={eixoCurto} width={62} tickLine={false} axisLine={false} domain={[0, (max: number) => Math.max(max, capital) * 1.08]} />
+        <Tooltip {...tooltipProps} />
+        <Legend {...legenda} />
+        <ReferenceLine y={0} stroke="#94a3b8" />
+        {capital > 0 && (
+          <ReferenceLine
+            y={capital}
+            stroke={CORES[3]}
+            strokeDasharray="5 3"
+            label={{ value: `capital ${brlCurto(capital)}`, position: 'insideTopLeft', fontSize: 11, fill: '#9a6b00' }}
+          />
+        )}
+        <Bar isAnimationActive={false} dataKey={`${nome} recebe no mês`} fill={CORES[2]} radius={[4, 4, 0, 0]} maxBarSize={22} />
+        <Line isAnimationActive={false} dataKey="Acumulado recebido" stroke={CORES[0]} strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
+      </ComposedChart>
+    </Caixa>
+  )
+}

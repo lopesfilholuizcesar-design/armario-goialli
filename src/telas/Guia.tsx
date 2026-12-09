@@ -25,7 +25,7 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
 
       <Card titulo="Telas">
         <dl className="divide-y divide-slate-100">
-          <Item t="1. Painel">
+          <Item t="Painel">
             {MODO_JALLES ? (
               <>
                 Resumo do cenário ativo: faturamento de cada ano, mês em que o adiantamento fica quitado, menor caixa do período e caixa da
@@ -42,45 +42,50 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
             )}{' '}
             <L id="painel">Abrir</L>
           </Item>
-          <Item t="2. Premissas">
+          <Item t="Potencial para o Jalles">
+            O que a parceria rende para o Jalles como sócio (capital investido, quanto recebe por mês e em 24 meses, parte do caixa e quando o
+            capital volta) e como comprador do cogumelo (toneladas, valor pago, unidades de pouch, lata e balde e receita estimada da
+            Goialli com os produtos). <L id="potencial">Abrir</L>
+          </Item>
+          <Item t="Premissas">
             Todos os parâmetros do cenário ativo: produção, venda, custos, equipe, adiantamento{MODO_JALLES ? '' : ', sócios'} e contrapartidas da
             Goialli.{' '}
             <L id="premissas">Abrir</L>
           </Item>
-          <Item t="3. Orçamento">
+          <Item t="Orçamento">
             Lista de equipamentos com quantidade, preço mínimo e máximo, mês da compra, quem paga (Armário ou Goialli), forma de pagamento e
             parcelas. Abaixo, as linhas de operação dos 3 primeiros meses (sacos, insumos, equipe, aluguel), calculadas. Mostra subtotal,
             reserva, total, total de janeiro, o que sai do caixa em janeiro (cartão conta só a 1ª parcela) e quanto sobra da 1ª liberação.{' '}
             <L id="orcamento">Abrir</L>
           </Item>
-          <Item t="4. Produção e capacidade">
+          <Item t="Produção e capacidade">
             Capacidade por fase (fase 1: 1 container incubando e 2 frutificando; fase 2: incubação no galpão e 3 containers frutificando),
             com a etapa que limita a produção (gargalo), a necessidade de sacos e massadas mês a mês e os insumos para um volume.{' '}
             <L id="producao">Abrir</L>
           </Item>
-          <Item t="5. Mês típico">
+          <Item t="Mês típico">
             Um mês com volume fixo, durante e depois da quitação: nota, abatimento, recebido, royalties, imposto, custo variável, fixos,
             {MODO_JALLES ? 'parcelas do investimento inicial' : 'Winston'} e sobra. Mostra unidades de pouch, lata e balde, o ponto de equilíbrio em toneladas e uma tabela de 2 a 7 t.{' '}
             <L id="mes">Abrir</L>
           </Item>
-          <Item t="6. Fluxo mensal">
+          <Item t="Fluxo mensal">
             Uma linha por mês (jan/27 a dez/28) com todas as colunas do cálculo, total no rodapé e exportação para Excel.{' '}
             <L id="fluxo">Abrir</L>
           </Item>
           {!MODO_JALLES && (
-          <Item t="7. Jalles sócio">
+          <Item t="Jalles sócio">
             O mesmo dinheiro entra como capital (sem abatimento) e o Jalles fica com uma participação (padrão 20%). Compara, sócio por sócio,
             com o cenário de adiantamento. <L id="jalles">Abrir</L>
           </Item>
           )}
-          <Item t={MODO_JALLES ? '7. Comparar cenários' : '8. Comparar cenários'}>
+          <Item t="Comparar cenários">
             {MODO_JALLES
               ? 'Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado: preço, equipe, prazo, adiantamento, faturamento, quitação e caixa.'
               : 'Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado, com o recebido por sócio, a parte de cada um no caixa de dez/28 (último mês) e o total.'}{' '}
             <L id="comparador">Abrir</L>
           </Item>
           {!MODO_JALLES && (
-          <Item t="9. Negociação">
+          <Item t="Negociação">
             Preço mínimo por kg (empate e com sobra-alvo) por volume, durante e depois da quitação; e adiantamento mínimo em janeiro para notas
             pagas em 0 e em 30 dias. Ambos mostram o mês de quitação resultante. <L id="negociacao">Abrir</L>
           </Item>
