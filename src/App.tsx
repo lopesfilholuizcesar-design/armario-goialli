@@ -202,10 +202,12 @@ export default function App() {
             <p className="mt-4 px-3 text-[11px] leading-snug text-slate-500">
               Os dados ficam salvos neste navegador. Use ⋯ → Exportar para levar os cenários a outro aparelho.
             </p>
+            <p className="mt-2 px-3 text-[11px] text-slate-400">Versão de {__VERSAO__}</p>
           </nav>
         </aside>
         <main className="min-w-0 flex-1 pb-16">
           <C ir={ir} />
+          <p className="mt-8 text-center text-[11px] text-slate-400 lg:hidden">Versão de {__VERSAO__}</p>
         </main>
       </div>
 
