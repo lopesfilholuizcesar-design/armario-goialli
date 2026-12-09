@@ -11,6 +11,7 @@ import Jalles from './telas/Jalles'
 import Comparador from './telas/Comparador'
 import Negociacao from './telas/Negociacao'
 import Guia from './telas/Guia'
+import { MODO_JALLES } from './lib/modo'
 
 interface Tela {
   id: string
@@ -30,7 +31,7 @@ export const TELAS: Tela[] = [
   { id: 'comparador', rotulo: 'Comparar cenários', curto: 'Comparar', C: Comparador },
   { id: 'negociacao', rotulo: 'Negociação', curto: 'Negociação', C: Negociacao },
   { id: 'guia', rotulo: 'Guia', curto: 'Guia', C: Guia },
-]
+].filter((t) => !(MODO_JALLES && (t.id === 'jalles' || t.id === 'negociacao')))
 
 function telaDoHash(): string {
   const h = window.location.hash.replace(/^#\/?/, '')
@@ -112,6 +113,7 @@ export default function App() {
               </option>
             ))}
           </select>
+          {!MODO_JALLES && (
           <div className="relative">
             <button
               type="button"
@@ -168,6 +170,7 @@ export default function App() {
             )}
             <input ref={arquivo} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importar(e.target.files?.[0])} />
           </div>
+          )}
         </div>
         <nav className="border-t border-white/10 lg:hidden">
           <div className="flex gap-1 overflow-x-auto px-3 py-1.5 [scrollbar-width:none]">
@@ -199,9 +202,11 @@ export default function App() {
                 {t.rotulo}
               </button>
             ))}
-            <p className="mt-4 px-3 text-[11px] leading-snug text-slate-500">
-              Os dados ficam salvos neste navegador. Use ⋯ → Exportar para levar os cenários a outro aparelho.
-            </p>
+            {!MODO_JALLES && (
+              <p className="mt-4 px-3 text-[11px] leading-snug text-slate-500">
+                Os dados ficam salvos neste navegador. Use ⋯ → Exportar para levar os cenários a outro aparelho.
+              </p>
+            )}
             <p className="mt-2 px-3 text-[11px] text-slate-400">Versão de {__VERSAO__}</p>
           </nav>
         </aside>

@@ -14,6 +14,7 @@ import {
 import { brl, num, rotuloMes } from '../engine/formato'
 import type { Membro, Premissas as P } from '../engine/tipos'
 import { novoId, useApp } from '../state/store'
+import { MODO_JALLES } from '../lib/modo'
 
 export function MesSelect({
   value,
@@ -112,7 +113,7 @@ export default function Premissas() {
     ['adiantamento', 'Adiantamento'],
     ['socios', 'Sócios'],
     ['contrapartidas', 'Contrapartidas'],
-  ]
+  ].filter(([id]) => !(MODO_JALLES && id === 'socios'))
 
   return (
     <div className="space-y-4">
@@ -281,13 +282,13 @@ export default function Premissas() {
           <NumCampo rotulo="Aluguel por betoneira" prefixo="R$" value={p.betoneiraAluguel} onChange={set('betoneiraAluguel')} />
           <Derivado rotulo="Aluguel por mês" valor={brl(aluguelMensal(p))} />
         </Grade>
-        <h3 className="mb-2 mt-4 text-sm font-semibold text-slate-700">Pagamento ao Winston pelo investimento inicial</h3>
+        <h3 className="mb-2 mt-4 text-sm font-semibold text-slate-700">{MODO_JALLES ? 'Parcelas do investimento inicial' : 'Pagamento ao Winston pelo investimento inicial'}</h3>
         <Grade cols="sm:grid-cols-3">
           <NumCampo rotulo="Valor da parcela" prefixo="R$" value={p.winstonValor} onChange={set('winstonValor')} />
           <NumCampo rotulo="Número de parcelas" value={p.winstonParcelas} casas={0} onChange={set('winstonParcelas')} ajuda={p.winstonParcelas > 0 ? `${rot(p.winstonMesInicio)} a ${rot(p.winstonMesInicio + p.winstonParcelas - 1)} · não sai do adiantamento` : undefined} />
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-slate-600">Primeira parcela</span>
-            <MesSelect ariaLabel="Primeira parcela do Winston" value={p.winstonMesInicio} onChange={set('winstonMesInicio')} max={H} anoInicio={p.anoInicio} />
+            <MesSelect ariaLabel="Primeira parcela do investimento inicial" value={p.winstonMesInicio} onChange={set('winstonMesInicio')} max={H} anoInicio={p.anoInicio} />
           </div>
         </Grade>
       </Grupo>
@@ -347,6 +348,7 @@ export default function Premissas() {
         </div>
       </Grupo>
 
+      {!MODO_JALLES && (
       <Grupo id="socios" titulo="Sócios" subtitulo="Da sobra do mês, uma parte é dividida e o resto fica no caixa. A divisão nunca deixa o caixa negativo.">
         <div className="space-y-2">
           {p.socios.map((s, i) => (
@@ -372,6 +374,7 @@ export default function Premissas() {
           </Nota>
         )}
       </Grupo>
+      )}
 
       <Grupo id="contrapartidas" titulo="Contrapartidas da Goialli" subtitulo="O que a Goialli assume em troca de um preço menor.">
         <div className="grid gap-x-6 sm:grid-cols-2">

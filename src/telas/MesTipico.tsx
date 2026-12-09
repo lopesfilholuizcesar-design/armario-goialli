@@ -3,6 +3,7 @@ import { Alternar, Card, Kpi, NumInput, R, Rolavel, TituloTela } from '../compon
 import { brl, num } from '../engine/formato'
 import { mesTipico, pontoEquilibrioT, type MesTipico as M } from '../engine/mesTipico'
 import { useApp } from '../state/store'
+import { MODO_JALLES, NOME_WINSTON } from '../lib/modo'
 
 export default function MesTipico() {
   const { ativo } = useApp()
@@ -26,9 +27,9 @@ export default function MesTipico() {
     { rotulo: `Imposto (${num(p.impostoPct)}%)`, f: (m) => m.imposto, sinal: -1 },
     { rotulo: 'Custo variável', f: (m) => m.custoVariavel, sinal: -1 },
     { rotulo: 'Equipe e outros (fixos)', f: (m) => m.fixos, sinal: -1 },
-    { rotulo: 'Winston', f: (m) => m.winston, sinal: -1 },
+    { rotulo: NOME_WINSTON, f: (m) => m.winston, sinal: -1 },
     { rotulo: 'Sobra do mês', f: (m) => m.sobra, forte: true },
-    { rotulo: `Para os sócios (${num(p.pctDividido)}%)`, f: (m) => Math.max(0, m.sobra) * div },
+    ...(MODO_JALLES ? [] : [{ rotulo: `Para os sócios (${num(p.pctDividido)}%)`, f: (m: M) => Math.max(0, m.sobra) * div }]),
   ]
 
   return (
@@ -44,7 +45,7 @@ export default function MesTipico() {
             t/mês
           </label>
           <input type="range" min={0} max={10} step={0.1} value={t} onChange={(e) => setT(Number(e.target.value))} className="w-48 accent-verde" aria-label="Volume" />
-          <Alternar rotulo="Incluir o pagamento ao Winston" valor={comWinston} onChange={setComWinston} />
+          <Alternar rotulo={MODO_JALLES ? 'Incluir as parcelas do investimento inicial' : 'Incluir o pagamento ao Winston'} valor={comWinston} onChange={setComWinston} />
         </div>
       </Card>
 
@@ -84,7 +85,7 @@ export default function MesTipico() {
         </div>
       </div>
 
-      <Card titulo="Sensibilidade de 2 a 7 t" subtitulo="Sobra do mês e parte dos sócios por volume vendido.">
+      <Card titulo="Sensibilidade de 2 a 7 t" subtitulo={MODO_JALLES ? 'Sobra do mês por volume vendido.' : 'Sobra do mês e parte dos sócios por volume vendido.'}>
         <Rolavel>
           <table className="tabela">
             <thead>
@@ -92,9 +93,9 @@ export default function MesTipico() {
                 <th>Volume</th>
                 <th>Nota</th>
                 <th>Sobra durante</th>
-                <th>Sócios durante</th>
+                {!MODO_JALLES && <th>Sócios durante</th>}
                 <th>Sobra depois</th>
-                <th>Sócios depois</th>
+                {!MODO_JALLES && <th>Sócios depois</th>}
               </tr>
             </thead>
             <tbody>
@@ -106,9 +107,9 @@ export default function MesTipico() {
                     <td>{num(x, 1, 1)} t</td>
                     <td>{brl(a.nota)}</td>
                     <td><R v={a.sobra} /></td>
-                    <td>{brl(Math.max(0, a.sobra) * div)}</td>
+                    {!MODO_JALLES && <td>{brl(Math.max(0, a.sobra) * div)}</td>}
                     <td><R v={b.sobra} /></td>
-                    <td>{brl(Math.max(0, b.sobra) * div)}</td>
+                    {!MODO_JALLES && <td>{brl(Math.max(0, b.sobra) * div)}</td>}
                   </tr>
                 )
               })}

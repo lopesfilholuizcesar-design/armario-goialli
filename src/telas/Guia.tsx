@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Card, TituloTela } from '../components/ui'
+import { MODO_JALLES } from '../lib/modo'
 
 function Item({ t, children }: { t: string; children: ReactNode }) {
   return (
@@ -25,13 +26,25 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
       <Card titulo="Telas">
         <dl className="divide-y divide-slate-100">
           <Item t="1. Painel">
-            Resumo do cenário ativo: faturamento de cada ano, mês em que o adiantamento fica quitado, caixa da empresa em dez/27, quanto vai
-            para os sócios por mês depois do fim do pagamento ao Winston e o menor caixa do período. A tabela mostra cada sócio (média por mês
-            em cada ano, valor mensal depois de mai/28 e total). Gráficos: faturamento e sobra, saldo do adiantamento e caixa, quanto cada
-            sócio recebe por mês e a comparação dos cenários marcados no comparador. <L id="painel">Abrir</L>
+            {MODO_JALLES ? (
+              <>
+                Resumo do cenário ativo: faturamento de cada ano, mês em que o adiantamento fica quitado, menor caixa do período e caixa da
+                empresa em dez/27 e dez/28. Gráficos: faturamento e sobra, saldo do adiantamento e caixa e a comparação dos cenários marcados
+                no comparador.
+              </>
+            ) : (
+              <>
+                Resumo do cenário ativo: faturamento de cada ano, mês em que o adiantamento fica quitado, caixa da empresa em dez/27, quanto vai
+                para os sócios por mês depois do fim do pagamento ao Winston e o menor caixa do período. A tabela mostra cada sócio (média por
+                mês em cada ano, valor mensal depois de mai/28 e total). Gráficos: faturamento e sobra, saldo do adiantamento e caixa, quanto
+                cada sócio recebe por mês e a comparação dos cenários marcados no comparador.
+              </>
+            )}{' '}
+            <L id="painel">Abrir</L>
           </Item>
           <Item t="2. Premissas">
-            Todos os parâmetros do cenário ativo: produção, venda, custos, equipe, adiantamento, sócios e contrapartidas da Goialli.{' '}
+            Todos os parâmetros do cenário ativo: produção, venda, custos, equipe, adiantamento{MODO_JALLES ? '' : ', sócios'} e contrapartidas da
+            Goialli.{' '}
             <L id="premissas">Abrir</L>
           </Item>
           <Item t="3. Orçamento">
@@ -47,25 +60,31 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
           </Item>
           <Item t="5. Mês típico">
             Um mês com volume fixo, durante e depois da quitação: nota, abatimento, recebido, royalties, imposto, custo variável, fixos,
-            Winston e sobra. Mostra unidades de pouch, lata e balde, o ponto de equilíbrio em toneladas e uma tabela de 2 a 7 t.{' '}
+            {MODO_JALLES ? 'parcelas do investimento inicial' : 'Winston'} e sobra. Mostra unidades de pouch, lata e balde, o ponto de equilíbrio em toneladas e uma tabela de 2 a 7 t.{' '}
             <L id="mes">Abrir</L>
           </Item>
           <Item t="6. Fluxo mensal">
             Uma linha por mês (jan/27 a dez/28) com todas as colunas do cálculo, total no rodapé e exportação para Excel.{' '}
             <L id="fluxo">Abrir</L>
           </Item>
+          {!MODO_JALLES && (
           <Item t="7. Jalles sócio">
             O mesmo dinheiro entra como capital (sem abatimento) e o Jalles fica com uma participação (padrão 20%). Compara, sócio por sócio,
             com o cenário de adiantamento. <L id="jalles">Abrir</L>
           </Item>
-          <Item t="8. Comparar cenários">
-            Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado, com o recebido por sócio, a parte de cada um no caixa de dez/28 (último mês) e
-            o total. <L id="comparador">Abrir</L>
+          )}
+          <Item t={MODO_JALLES ? '7. Comparar cenários' : '8. Comparar cenários'}>
+            {MODO_JALLES
+              ? 'Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado: preço, equipe, prazo, adiantamento, faturamento, quitação e caixa.'
+              : 'Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado, com o recebido por sócio, a parte de cada um no caixa de dez/28 (último mês) e o total.'}{' '}
+            <L id="comparador">Abrir</L>
           </Item>
+          {!MODO_JALLES && (
           <Item t="9. Negociação">
             Preço mínimo por kg (empate e com sobra-alvo) por volume, durante e depois da quitação; e adiantamento mínimo em janeiro para notas
             pagas em 0 e em 30 dias. Ambos mostram o mês de quitação resultante. <L id="negociacao">Abrir</L>
           </Item>
+          )}
         </dl>
       </Card>
 
@@ -95,15 +114,17 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
             Equipe (original R$ 11.500 ou com funcionários da Goialli R$ 5.500) + aluguel de 2 betoneiras (R$ 800). Energia por conta da
             Goialli.
           </Item>
-          <Item t="Winston">15 parcelas de R$ 13.000, de mar/27 a mai/28, pelo investimento inicial. Saem da sobra, não do adiantamento.</Item>
+          <Item t={MODO_JALLES ? 'Investimento inicial' : 'Winston'}>15 parcelas de R$ 13.000, de mar/27 a mai/28, pelo investimento inicial. Saem da sobra, não do adiantamento.</Item>
           <Item t="Equipamentos">
             Só os itens pagos pelo Armário. Pix sai no mês da compra; cartão (do próprio Armário) sai em parcelas a partir do mês da compra.
             No fluxo, usa a cotação escolhida no Orçamento (padrão: a mais cara).
           </Item>
+          {!MODO_JALLES && (
           <Item t="Divisão entre os sócios">
             Da sobra do mês, 60% é dividido (Winston 55%, Luiz 35%, Rafael 10%) e 40% fica no caixa. Só há divisão se a sobra for positiva e
             houver caixa, e a divisão nunca deixa o caixa negativo.
           </Item>
+          )}
           <Item t="Adiantamento da Goialli">
             Cenário original: jan R$ 100.000, fev R$ 40.000, mar R$ 50.000 e abr R$ 30.000, cada um liberado por um marco. Reserva de até
             R$ 30.000 só com pedido justificado (fora do fluxo, a menos que seja ligada).
@@ -123,6 +144,7 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
         </dl>
       </Card>
 
+      {!MODO_JALLES && (
       <Card titulo="Salvar e levar para outro aparelho">
         <p className="text-sm leading-relaxed text-slate-700">
           Os cenários ficam no navegador de cada aparelho. Para levar do PC para o celular (ou o contrário), use o menu <b>⋯</b> no topo →
@@ -130,6 +152,7 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
           importação substitui os cenários do aparelho.
         </p>
       </Card>
+      )}
     </div>
   )
 }

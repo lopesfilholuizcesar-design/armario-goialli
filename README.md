@@ -100,6 +100,19 @@ Os cenários ficam no navegador de cada aparelho.
 
 A importação substitui os cenários do aparelho de destino.
 
+## Versão para mostrar ao Jalles
+
+Abra o endereço com `?jalles` no fim, por exemplo
+`https://lopesfilholuizcesar-design.github.io/armario-goialli/?jalles`.
+
+Nessa versão some tudo o que é divisão entre os sócios (cartões, tabela e gráfico do Painel, colunas
+"Caixa antes", "Dividido" e de cada sócio no Fluxo, linhas de sócios no Mês típico e no Comparador,
+grupo Sócios das Premissas, aba Sócios do Excel). As telas **Jalles sócio** e **Negociação** e o menu ⋯
+também ficam escondidos, e a linha "Winston" aparece como "Investimento inicial".
+
+O modo fica ativo na aba até ela ser fechada. Para voltar à versão completa na mesma aba, abra com
+`?completo`. Os números são os mesmos dos cenários salvos no aparelho.
+
 ## Estrutura do código
 
 ```

@@ -6,6 +6,7 @@ import { simularFluxo } from '../engine/fluxo'
 import { brl, num, rotuloMes } from '../engine/formato'
 import { resumoOrcamento } from '../engine/orcamento'
 import { novoId, useApp } from '../state/store'
+import { MODO_JALLES } from '../lib/modo'
 
 export default function Comparador({ ir }: { ir: (id: string) => void }) {
   const app = useApp()
@@ -34,9 +35,12 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
     { rotulo: `Caixa em ${rotuloMes(12, res[0]?.c.premissas.anoInicio)}`, v: ({ r }) => <R v={r.caixaFimPrimeiroAno} /> },
     { rotulo: `Caixa em ${rotuloMes(res[0]?.c.premissas.mesesHorizonte ?? 24, res[0]?.c.premissas.anoInicio)}`, v: ({ r }) => <R v={r.caixaFinal} /> },
     { rotulo: 'Menor caixa', v: ({ c, r }) => <><R v={r.menorCaixa.valor} /> <span className="text-xs text-slate-500">({rotuloMes(r.menorCaixa.n, c.premissas.anoInicio)})</span></> },
-    { rotulo: 'Sócios por mês (regime)', v: ({ r }) => brl(r.divididoAposWinston) },
-    { rotulo: 'Total dos sócios', v: ({ r }) => <b>{brl(r.totalDividido)}</b> },
   ]
+  if (!MODO_JALLES)
+    linhas.push(
+      { rotulo: 'Sócios por mês (regime)', v: ({ r }) => brl(r.divididoAposWinston) },
+      { rotulo: 'Total dos sócios', v: ({ r }) => <b>{brl(r.totalDividido)}</b> },
+    )
 
   return (
     <div className="space-y-4">
@@ -127,6 +131,7 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
             </Rolavel>
           </Card>
 
+          {!MODO_JALLES && (
           <Card titulo="Por sócio" subtitulo={`Recebido em 24 meses + parte do caixa em ${rotuloMes(res[0]?.c.premissas.mesesHorizonte ?? 24, res[0]?.c.premissas.anoInicio)} (caixa × participação).`}>
             <Rolavel>
               <table className="tabela">
@@ -167,6 +172,7 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
               </table>
             </Rolavel>
           </Card>
+          )}
 
           <GraficoComparacao series={res.map(({ c, r }) => ({ nome: c.nome, r }))} />
         </>

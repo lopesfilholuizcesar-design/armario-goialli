@@ -6,6 +6,7 @@ import { brl, num, rotuloMes } from '../engine/formato'
 import { useApp } from '../state/store'
 import { useResultado } from '../state/useResultado'
 import { exportarExcel } from '../lib/excel'
+import { MODO_JALLES } from '../lib/modo'
 
 export default function Painel({ ir }: { ir: (id: string) => void }) {
   const { ativo, estado } = useApp()
@@ -27,7 +28,7 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
         <span className="font-semibold text-verde">{ativo.nome}</span> — {ativo.descricao}
       </TituloTela>
 
-      {Math.abs(somaPct - 100) > 0.01 && (
+      {!MODO_JALLES && Math.abs(somaPct - 100) > 0.01 && (
         <Nota>
           Atenção: os percentuais dos sócios somam {num(somaPct, 1)}%, não 100%. Ajuste em{' '}
           <button className="underline" onClick={() => ir('premissas')}>
@@ -37,7 +38,7 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
         </Nota>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${MODO_JALLES ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
         {fat.slice(0, 2).map((f) => (
           <Kpi key={f.ano} rotulo={`Faturamento ${f.ano}`} valor={brl(f.valor)} detalhe={`preço R$ ${num(p.preco, 2)}/kg`} />
         ))}
@@ -56,7 +57,7 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
         <Kpi
           rotulo={`Caixa da empresa em ${rot(Math.min(12, p.mesesHorizonte))}`}
           valor={<R v={r.caixaFimPrimeiroAno} />}
-          detalhe="depois da divisão do mês"
+          detalhe={MODO_JALLES ? 'no fim do mês' : 'depois da divisão do mês'}
           tom={r.caixaFimPrimeiroAno < 0 ? 'alerta' : 'normal'}
         />
         <Kpi
@@ -65,6 +66,7 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
           detalhe={`${r.caixaFinal >= r.caixaFimPrimeiroAno ? '+' : '−'} ${brl(Math.abs(r.caixaFinal - r.caixaFimPrimeiroAno))} no ano`}
           tom={r.caixaFinal < 0 ? 'alerta' : 'normal'}
         />
+        {!MODO_JALLES && (<>
         <Kpi
           rotulo="Para os sócios por mês"
           valor={brl(regime)}
@@ -72,8 +74,10 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
           tom="destaque"
         />
         <Kpi rotulo={`Total para os sócios em ${p.mesesHorizonte} meses`} valor={brl(r.totalDividido)} detalhe={`${rot(1)} a ${rot(p.mesesHorizonte)}`} />
+        </>)}
       </div>
 
+      {!MODO_JALLES && (
       <Card
         titulo="Quanto cada sócio recebe"
         subtitulo={`Total para os sócios em ${p.mesesHorizonte} meses: ${brl(r.totalDividido)}`}
@@ -126,11 +130,12 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
           </table>
         </Rolavel>
       </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <GraficoFaturamentoSobra r={r} />
         <GraficoSaldoCaixa r={r} />
-        <GraficoSocios r={r} />
+        {!MODO_JALLES && <GraficoSocios r={r} />}
         <div>
           <GraficoComparacao series={comparados} />
           <p className="mt-1 text-right text-xs text-slate-500">

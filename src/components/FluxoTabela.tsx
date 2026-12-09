@@ -1,5 +1,6 @@
 import { brl, num } from '../engine/formato'
 import type { LinhaFluxo, ResultadoFluxo } from '../engine/tipos'
+import { MODO_JALLES, NOME_WINSTON } from '../lib/modo'
 
 export interface ColunaFluxo {
   chave: string
@@ -22,7 +23,7 @@ export function colunasFluxo(r: ResultadoFluxo, investidor = false): ColunaFluxo
     { chave: 'imposto', rotulo: 'Imposto', valor: (l) => l.imposto, soma: true },
     { chave: 'custoVariavel', rotulo: 'Custo variável', valor: (l) => l.custoVariavel, soma: true },
     { chave: 'equipeOutros', rotulo: 'Equipe e outros', valor: (l) => l.equipeOutros, soma: true },
-    { chave: 'winston', rotulo: 'Winston', valor: (l) => l.winston, soma: true },
+    { chave: 'winston', rotulo: NOME_WINSTON, valor: (l) => l.winston, soma: true },
     { chave: 'sobra', rotulo: 'Sobra do mês', valor: (l) => l.sobra, soma: true, destaque: true },
     { chave: 'liberacao', rotulo: investidor ? 'Capital' : 'Liberação', valor: (l) => l.liberacao, soma: true },
     { chave: 'equipamentos', rotulo: 'Equipamentos', valor: (l) => l.equipamentos, soma: true },
@@ -31,10 +32,13 @@ export function colunasFluxo(r: ResultadoFluxo, investidor = false): ColunaFluxo
     { chave: 'dividido', rotulo: 'Dividido', valor: (l) => l.dividido, soma: true, destaque: true },
     { chave: 'caixa', rotulo: 'Caixa da empresa', valor: (l) => l.caixa, destaque: true },
   ]
-  r.socios.forEach((s, i) =>
-    cols.push({ chave: `socio-${s.id}`, rotulo: `${s.nome} (${num(s.pct, 1)}%)`, valor: (l) => l.porSocio[i], soma: true }),
-  )
-  return investidor ? cols.filter((c) => c.chave !== 'abatimento' && c.chave !== 'saldo') : cols
+  if (!MODO_JALLES)
+    r.socios.forEach((s, i) =>
+      cols.push({ chave: `socio-${s.id}`, rotulo: `${s.nome} (${num(s.pct, 1)}%)`, valor: (l) => l.porSocio[i], soma: true }),
+    )
+  const fora = new Set<string>(investidor ? ['abatimento', 'saldo'] : [])
+  if (MODO_JALLES) ['caixaAntes', 'dividido'].forEach((c) => fora.add(c))
+  return cols.filter((c) => !fora.has(c.chave))
 }
 
 export function FluxoTabela({ r, investidor = false }: { r: ResultadoFluxo; investidor?: boolean }) {

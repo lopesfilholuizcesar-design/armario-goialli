@@ -3,6 +3,7 @@ import { custoSubstratoKg, custoVariavelPorKg, equipeOutrosMensal } from '../eng
 import { rotuloMes } from '../engine/formato'
 import { resumoOrcamento } from '../engine/orcamento'
 import type { Cenario, ResultadoFluxo } from '../engine/tipos'
+import { MODO_JALLES, NOME_WINSTON } from './modo'
 
 const FMT_RS = '"R$" #,##0.00;[Red]-"R$" #,##0.00'
 const FMT_T = '0.0'
@@ -66,7 +67,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
   const wsS = XLSX.utils.aoa_to_sheet(socios)
   formatar(wsS, socios, (ci, ri) => (ri === 0 ? null : ci === 1 ? '0.0%' : FMT_RS))
   wsS['!cols'] = socios[0].map(() => ({ wch: 18 }))
-  XLSX.utils.book_append_sheet(wb, wsS, 'Sócios')
+  if (!MODO_JALLES) XLSX.utils.book_append_sheet(wb, wsS, 'Sócios')
 
   // Orçamento
   const o = resumoOrcamento(c)
@@ -114,11 +115,15 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
     ['Custo do substrato (R$/kg)', custoSubstratoKg(p)],
     ['Custo variável (R$/kg de cogumelo)', custoVariavelPorKg(p)],
     ['Equipe e outros (R$/mês)', equipeOutrosMensal(p)],
-    ['Winston', `${p.winstonParcelas} × R$ ${p.winstonValor} a partir de ${rotuloMes(p.winstonMesInicio, p.anoInicio)}`],
+    [NOME_WINSTON, `${p.winstonParcelas} × R$ ${p.winstonValor} a partir de ${rotuloMes(p.winstonMesInicio, p.anoInicio)}`],
     ['Rampa (t)', `${p.rampa.join(' / ')} e ${p.producaoRegime} t/mês depois`],
     [investidor ? 'Capital' : 'Liberações', p.liberacoes.map((l) => `${rotuloMes(l.mes, p.anoInicio)}: R$ ${l.valor}`).join('; ')],
-    ['Divisão da sobra (%)', p.pctDividido],
-    ['Sócios', r.socios.map((s) => `${s.nome} ${s.pct.toFixed(1)}%`).join('; ')],
+    ...(MODO_JALLES
+      ? []
+      : [
+          ['Divisão da sobra (%)', p.pctDividido],
+          ['Sócios', r.socios.map((s) => `${s.nome} ${s.pct.toFixed(1)}%`).join('; ')],
+        ]),
     ['Cotação dos equipamentos', p.cotacao === 'min' ? 'mínima' : p.cotacao === 'max' ? 'máxima' : 'média'],
   ]
   const wsP = XLSX.utils.aoa_to_sheet(prem)

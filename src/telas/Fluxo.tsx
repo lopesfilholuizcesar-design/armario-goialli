@@ -3,6 +3,7 @@ import { Card, Nota, TituloTela } from '../components/ui'
 import { custoVariavelPorKg, prazoMeses } from '../engine/derivados'
 import { brl, num, rotuloMes } from '../engine/formato'
 import { exportarExcel } from '../lib/excel'
+import { MODO_JALLES, NOME_WINSTON } from '../lib/modo'
 import { useApp } from '../state/store'
 import { useResultado } from '../state/useResultado'
 
@@ -37,15 +38,21 @@ export default function Fluxo() {
           <li><b>Imposto</b> = {num(p.impostoPct)}% × (nota + royalties), no mês da nota.</li>
           <li><b>Custo variável</b> = kg do mês seguinte × {brl(custoVariavelPorKg(p), 4)} (no último mês, o próprio mês).</li>
           <li><b>Equipe e outros</b> = equipe + aluguel das betoneiras{p.goialliPagaEnergia ? '' : ' + energia'}.</li>
-          <li><b>Winston</b> = {brl(p.winstonValor)} de {rot(p.winstonMesInicio)} a {rot(p.winstonMesInicio + p.winstonParcelas - 1)}.</li>
-          <li><b>Sobra do mês</b> = recebido − abatimento + royalties − imposto − custo variável − equipe e outros − Winston.</li>
+          <li><b>{NOME_WINSTON}</b> = {brl(p.winstonValor)} de {rot(p.winstonMesInicio)} a {rot(p.winstonMesInicio + p.winstonParcelas - 1)}.</li>
+          <li><b>Sobra do mês</b> = recebido − abatimento + royalties − imposto − custo variável − equipe e outros − {MODO_JALLES ? 'investimento inicial' : 'Winston'}.</li>
           <li><b>Liberação</b>: calendário do adiantamento{p.investidorAtivo ? ' (aqui como capital)' : ''}.</li>
           <li><b>Equipamentos</b> = compras à vista do mês + parcelas de cartão, só itens pagos pelo Armário.</li>
           <li><b>Saldo do adiantamento</b> = saldo anterior + liberação − abatimento.</li>
-          <li><b>Caixa antes</b> = caixa anterior + liberação + sobra − equipamentos.</li>
-          <li><b>Dividido</b> = se sobra &gt; 0 e caixa antes &gt; 0: menor valor entre {num(p.pctDividido)}% da sobra e o caixa antes.</li>
-          <li><b>Caixa da empresa</b> = caixa antes − dividido.</li>
-          <li><b>Parte de cada sócio</b> = dividido × percentual.</li>
+          {MODO_JALLES ? (
+            <li><b>Caixa da empresa</b> = saldo de caixa no fim do mês.</li>
+          ) : (
+            <>
+              <li><b>Caixa antes</b> = caixa anterior + liberação + sobra − equipamentos.</li>
+              <li><b>Dividido</b> = se sobra &gt; 0 e caixa antes &gt; 0: menor valor entre {num(p.pctDividido)}% da sobra e o caixa antes.</li>
+              <li><b>Caixa da empresa</b> = caixa antes − dividido.</li>
+              <li><b>Parte de cada sócio</b> = dividido × percentual.</li>
+            </>
+          )}
         </ol>
         <div className="mt-3">
           <Nota>Os sacos, o substrato, a equipe e o aluguel dos 3 primeiros meses aparecem no Orçamento, mas no fluxo já estão nas colunas “Custo variável” e “Equipe e outros”. Por isso não entram de novo em “Equipamentos”.</Nota>
