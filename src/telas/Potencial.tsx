@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { GraficoPotencial } from '../components/graficos'
 import { Card, Kpi, NumCampo, Nota, Rolavel, TituloTela } from '../components/ui'
-import { totalLiberado } from '../engine/derivados'
+import { custoEquipe, totalLiberado } from '../engine/derivados'
 import { simularFluxo } from '../engine/fluxo'
 import { brl, num, rotuloMes } from '../engine/formato'
+import { resumoOrcamento } from '../engine/orcamento'
 import type { Cenario } from '../engine/tipos'
 import { useApp } from '../state/store'
 
@@ -58,13 +59,39 @@ export default function Potencial() {
   const uTot = unidades(kgTotal)
   const pctCogumelo = p.receitaGoialliPorKg > 0 ? (p.preco / p.receitaGoialliPorKg) * 100 : 0
 
+  // Adiantamento: o que volta para a Goialli pelo abatimento.
+  const socio = p.investidorAtivo
+  const devolvidoMes = rA.linhas.map((l) => l.abatimento)
+  let accA = 0
+  const dadosA = rA.linhas.map((l, i) => {
+    accA += devolvidoMes[i]
+    return { mes: l.rotulo, mensal: devolvidoMes[i], acumulado: accA }
+  })
+  const devolvido = accA
+  const saldoFinal = rA.linhas[rA.linhas.length - 1]?.saldoAdiantamento ?? 0
+  const orc = resumoOrcamento(ativo).goialli
+  const equipGoialli = p.cotacao === 'min' ? orc.min : p.cotacao === 'max' ? orc.max : (orc.min + orc.max) / 2
+  const equipeOriginal = p.equipeOriginal.reduce((a, x) => a + x.salario, 0)
+  const contrapartidas = [
+    equipGoialli > 0 && `paga equipamentos e instalações no valor de ${brl(equipGoialli)} (orçamento)`,
+    p.goialliForneceFuncionarios && `fornece os funcionários: a equipe paga pelo Armário cai de ${brl(equipeOriginal)} para ${brl(custoEquipe(p))} por mês`,
+    p.goialliPagaEnergia && 'paga a energia',
+  ].filter(Boolean) as string[]
+
   return (
     <div className="space-y-4">
       <TituloTela titulo={`Potencial para o ${nome}`}>
-        O que a parceria pode render para o {nome} de dois jeitos: como <b>sócio</b> do Armário, com o dinheiro entrando como capital, e
-        como <b>comprador</b> do cogumelo pela Goialli. Base: cenário <b>{ativo.nome}</b>, preço R$ {num(p.preco, 2)}/kg.
+        O que a parceria pode render para o {nome} no cenário <b>{ativo.nome}</b> (preço R$ {num(p.preco, 2)}/kg):{' '}
+        {socio ? (
+          <>o dinheiro entra como <b>capital de sócio</b> e ele recebe parte da distribuição</>
+        ) : (
+          <>o dinheiro entra como <b>adiantamento</b> e volta pelo abatimento nas notas</>
+        )}
+        , e a Goialli <b>compra o cogumelo</b> para fazer os produtos.
       </TituloTela>
 
+      {socio ? (
+        <>
       <Card titulo={`1. Como sócio do Armário`} subtitulo={`O ${nome} coloca ${brl(capital)} como capital (sem abatimento nas notas) e recebe ${num(p.investidorPct)}% de tudo o que a empresa distribuir.`}>
         <div className="mb-3 w-56">
           <NumCampo rotulo={`Participação do ${nome}`} sufixo="%" value={p.investidorPct} onChange={(v) => setPremissas({ investidorPct: v })} max={100} />
@@ -86,7 +113,7 @@ export default function Potencial() {
           />
         </div>
         <div className="mt-4">
-          <GraficoPotencial dados={dados} capital={capital} nome={nome} />
+          <GraficoPotencial dados={dados} capital={capital} titulo={`O que o ${nome} recebe, mês a mês`} rotuloMensal={`${nome} recebe no mês`} rotuloAcumulado="Acumulado recebido" />
         </div>
         <div className="mt-3">
           <Nota>
@@ -131,6 +158,36 @@ export default function Potencial() {
           </table>
         </Rolavel>
       </Card>
+
+        </>
+      ) : (
+      <Card titulo="1. O adiantamento" subtitulo={`A Goialli adianta ${brl(capital)} e recebe de volta ${num(p.abatimentoPct)}% de cada nota a partir de ${rot(p.mesInicioAbatimento)}, até zerar o saldo.`}>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <Kpi rotulo="Adiantamento" valor={brl(capital)} detalhe={p.liberacoes.map((l) => `${rot(l.mes)} ${brl(l.valor)}`).join(' · ')} />
+          <Kpi rotulo={`Volta para a Goialli em ${H} meses`} valor={brl(devolvido)} detalhe={`${num(p.abatimentoPct)}% das notas`} tom="destaque" />
+          <Kpi
+            rotulo="Quitação"
+            valor={rA.quitacao ? rot(rA.quitacao) : 'não quita'}
+            detalhe={rA.quitacao ? `${rA.quitacao - p.mesInicioAbatimento + 1} meses de abatimento` : `saldo em ${rot(H)}: ${brl(saldoFinal)}`}
+            tom={rA.quitacao ? 'normal' : 'alerta'}
+          />
+        </div>
+        <div className="mt-4">
+          <GraficoPotencial dados={dadosA} capital={capital} titulo="O que volta para a Goialli, mês a mês" rotuloMensal="Abatimento do mês" rotuloAcumulado="Acumulado devolvido" rotuloCapital="adiantamento" />
+        </div>
+        {contrapartidas.length > 0 && (
+          <div className="mt-3 text-sm text-slate-700">
+            <p className="font-medium text-verde">Além do adiantamento, a Goialli:</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {contrapartidas.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <p className="mt-1">Em troca, compra o cogumelo a R$ {num(p.preco, 2)}/kg.</p>
+          </div>
+        )}
+      </Card>
+      )}
 
       <Card titulo="2. Como comprador do cogumelo (Goialli)" subtitulo="O cogumelo vendido à Goialli vira pouch, lata e balde.">
         <div className="mb-3 w-72">

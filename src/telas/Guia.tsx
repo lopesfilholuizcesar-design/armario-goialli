@@ -43,9 +43,9 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
             <L id="painel">Abrir</L>
           </Item>
           <Item t="Potencial para o Jalles">
-            O que a parceria rende para o Jalles como sócio (capital investido, quanto recebe por mês e em 24 meses, parte do caixa e quando o
-            capital volta) e como comprador do cogumelo (toneladas, valor pago, unidades de pouch, lata e balde e receita estimada da
-            Goialli com os produtos). <L id="potencial">Abrir</L>
+            O que a parceria rende para o Jalles no cenário ativo. Se o dinheiro é adiantamento: quanto volta, quando quita e as
+            contrapartidas da Goialli. Se ele é sócio (cenário C): quanto recebe por mês e em 24 meses, parte do caixa e quando o capital
+            volta. Nos dois casos, o que a Goialli compra de cogumelo e quanto fatura com os produtos. <L id="potencial">Abrir</L>
           </Item>
           <Item t="Premissas">
             Todos os parâmetros do cenário ativo: produção, venda, custos, equipe, adiantamento{MODO_JALLES ? '' : ', sócios'} e contrapartidas da
