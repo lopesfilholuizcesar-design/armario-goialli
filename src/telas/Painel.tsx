@@ -37,7 +37,7 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
         </Nota>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {fat.slice(0, 2).map((f) => (
           <Kpi key={f.ano} rotulo={`Faturamento ${f.ano}`} valor={brl(f.valor)} detalhe={`preço R$ ${num(p.preco, 2)}/kg`} />
         ))}
@@ -47,19 +47,31 @@ export default function Painel({ ir }: { ir: (id: string) => void }) {
           detalhe={p.investidorAtivo ? `${p.investidorNome} entra com capital` : `abatimento de ${num(p.abatimentoPct)}% das notas`}
           tom={!p.investidorAtivo && !r.quitacao ? 'alerta' : 'normal'}
         />
-        <Kpi rotulo={`Caixa da empresa em ${rot(Math.min(12, p.mesesHorizonte))}`} valor={<R v={r.caixaFimPrimeiroAno} />} detalhe={`em ${rot(p.mesesHorizonte)}: ${brl(r.caixaFinal)}`} />
-        <Kpi
-          rotulo="Para os sócios por mês"
-          valor={brl(regime)}
-          detalhe={`desde ${rot(r.mesAposWinston)} (${num(p.pctDividido)}% da sobra)`}
-          tom="destaque"
-        />
         <Kpi
           rotulo="Menor caixa do período"
           valor={<R v={r.menorCaixa.valor} />}
           detalhe={`em ${rot(r.menorCaixa.n)}`}
           tom={r.menorCaixa.valor < 0 ? 'alerta' : 'normal'}
         />
+        <Kpi
+          rotulo={`Caixa da empresa em ${rot(Math.min(12, p.mesesHorizonte))}`}
+          valor={<R v={r.caixaFimPrimeiroAno} />}
+          detalhe="depois da divisão do mês"
+          tom={r.caixaFimPrimeiroAno < 0 ? 'alerta' : 'normal'}
+        />
+        <Kpi
+          rotulo={`Caixa da empresa em ${rot(p.mesesHorizonte)}`}
+          valor={<R v={r.caixaFinal} />}
+          detalhe={`${r.caixaFinal >= r.caixaFimPrimeiroAno ? '+' : '−'} ${brl(Math.abs(r.caixaFinal - r.caixaFimPrimeiroAno))} no ano`}
+          tom={r.caixaFinal < 0 ? 'alerta' : 'normal'}
+        />
+        <Kpi
+          rotulo="Para os sócios por mês"
+          valor={brl(regime)}
+          detalhe={`desde ${rot(r.mesAposWinston)} (${num(p.pctDividido)}% da sobra)`}
+          tom="destaque"
+        />
+        <Kpi rotulo={`Total para os sócios em ${p.mesesHorizonte} meses`} valor={brl(r.totalDividido)} detalhe={`${rot(1)} a ${rot(p.mesesHorizonte)}`} />
       </div>
 
       <Card
