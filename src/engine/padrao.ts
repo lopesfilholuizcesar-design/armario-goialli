@@ -17,7 +17,7 @@ export function premissasPadrao(): Premissas {
     rendimentoBiologicoPct: 25,
     perdaContaminacaoPct: 10,
     sacosPorMassada: 550,
-    massadasPorDia: 2,
+    massadasPorDia: 1,
     diasUteisMes: 22,
     rampa: [0, 2.0, 3.5, 4.4],
     producaoRegime: 5.9,

@@ -5,7 +5,7 @@ import type { Cenario, Premissas } from '../engine/tipos'
 const CHAVE = 'armario-goialli:v1'
 
 export interface Estado {
-  versao: 1
+  versao: 2
   cenarios: Cenario[]
   ativoId: string
   comparar: string[]
@@ -17,7 +17,7 @@ export function novoId(prefixo = 'id'): string {
 
 function estadoInicial(): Estado {
   const cenarios = cenariosPadrao()
-  return { versao: 1, cenarios, ativoId: cenarios[0].id, comparar: cenarios.map((c) => c.id) }
+  return { versao: 2, cenarios, ativoId: cenarios[0].id, comparar: cenarios.map((c) => c.id) }
 }
 
 /** Completa campos que faltem (arquivos de versões antigas) com os valores padrão. */
@@ -38,10 +38,13 @@ export function validarEstado(dados: unknown): Estado {
   const d = dados as Partial<Estado>
   if (!d || !Array.isArray(d.cenarios) || d.cenarios.length === 0) throw new Error('Arquivo sem cenários.')
   const cenarios = d.cenarios.map(normalizarCenario)
+  // versão 1 → 2: a autoclave faz 1 massada por dia (antes o padrão era 2)
+  if ((Number((d as { versao?: unknown }).versao) || 1) < 2)
+    for (const c of cenarios) if (c.premissas.massadasPorDia === 2) c.premissas.massadasPorDia = 1
   const ids = new Set(cenarios.map((c) => c.id))
   const ativoId = d.ativoId && ids.has(d.ativoId) ? d.ativoId : cenarios[0].id
   const comparar = (Array.isArray(d.comparar) ? d.comparar : []).filter((id) => ids.has(id)).slice(0, 3)
-  return { versao: 1, cenarios, ativoId, comparar }
+  return { versao: 2, cenarios, ativoId, comparar }
 }
 
 function carregar(): Estado {

@@ -147,8 +147,12 @@ describe('Prazo de 30 dias desloca o recebimento', () => {
 })
 
 describe('Capacidade', () => {
-  it('fase 2 comporta o regime de 5,9 t', () => {
-    expect(capacidade(cenarioA().premissas, 2).gargalo.toneladasMes).toBeGreaterThanOrEqual(5.9)
+  it('autoclave com 1 massada/dia: 550 × 1 × 22 = 12.100 sacos ≈ 5,99 t, gargalo da fase 2', () => {
+    const f2 = capacidade(cenarioA().premissas, 2)
+    expect(f2.gargalo.nome).toBe('Autoclave da Goialli')
+    expect(f2.gargalo.sacosMes).toBe(12100)
+    expect(f2.gargalo.toneladasMes).toBeCloseTo(5.9895, 4)
+    expect(f2.gargalo.toneladasMes).toBeGreaterThanOrEqual(5.9)
   })
 })
 
