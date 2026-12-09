@@ -382,11 +382,11 @@ export default function Premissas() {
           <Alternar rotulo="Goialli paga a energia" valor={p.goialliPagaEnergia} onChange={set('goialliPagaEnergia')} ajuda="se desligado, a energia mensal entra em “equipe e outros”" />
           <Alternar
             rotulo="Goialli paga os demais equipamentos"
-            valor={ativo.orcamento.filter((i) => !i.chave).length > 0 && ativo.orcamento.filter((i) => !i.chave).every((i) => i.pagador === 'goialli')}
+            valor={ativo.orcamento.filter((i) => !i.chave && i.pagador !== 'fabrica').length > 0 && ativo.orcamento.filter((i) => !i.chave && i.pagador !== 'fabrica').every((i) => i.pagador === 'goialli')}
             onChange={(v) =>
               atualizarAtivo((c) => ({
                 ...c,
-                orcamento: c.orcamento.map((i) => (i.chave ? i : { ...i, pagador: v ? 'goialli' : 'armario' })),
+                orcamento: c.orcamento.map((i) => (i.chave || i.pagador === 'fabrica' ? i : { ...i, pagador: v ? 'goialli' : 'armario' })),
               }))
             }
             ajuda="ar-condicionado, umidificadores, BOD, prateleiras, flow hoods, mesa, balanças e caixas"

@@ -8,8 +8,8 @@ import { useResultado } from '../state/useResultado'
 import { MesSelect } from './Premissas'
 
 // colunas da tabela de itens em telas largas
-const COLS = 'grid-cols-[minmax(11rem,1fr)_4rem_6.5rem_6.5rem_5.5rem_6.5rem_7.5rem_4.5rem_7.5rem_2.5rem]'
-const COLS_XL = 'xl:grid-cols-[minmax(11rem,1fr)_4rem_6.5rem_6.5rem_5.5rem_6.5rem_7.5rem_4.5rem_7.5rem_2.5rem]'
+const COLS = 'grid-cols-[minmax(11rem,1fr)_4rem_6rem_6rem_5.5rem_9.5rem_7.5rem_4.5rem_7.5rem_2.5rem]'
+const COLS_XL = 'xl:grid-cols-[minmax(11rem,1fr)_4rem_6rem_6rem_5.5rem_9.5rem_7.5rem_4.5rem_7.5rem_2.5rem]'
 
 export default function Orcamento() {
   const { ativo, atualizarAtivo, setPremissas } = useApp()
@@ -18,6 +18,7 @@ export default function Orcamento() {
   const o = resumoOrcamento(ativo)
   const rot = (n: number) => rotuloMes(n, p.anoInicio)
   const H = p.mesesHorizonte
+  const faixa = (f: { min: number; max: number }) => (Math.abs(f.max - f.min) < 0.005 ? brl(f.max) : `${brl(f.min)} a ${brl(f.max)}`)
 
   const setItem = (id: string, patch: Partial<ItemOrcamento>) =>
     atualizarAtivo((c) => ({ ...c, orcamento: c.orcamento.map((i) => (i.id === id ? { ...i, ...patch } : i)) }))
@@ -56,7 +57,17 @@ export default function Orcamento() {
 
       <Card
         titulo="Equipamentos e instalação"
-        subtitulo={o.goialli.max > 0 ? `Itens pagos pela Goialli somam ${brl(o.goialli.min)} a ${brl(o.goialli.max)} e não saem do caixa do Armário.` : 'Todos os itens pagos pelo Armário.'}
+        subtitulo={
+          o.goialli.max > 0 || o.fabrica.max > 0
+            ? [
+                o.goialli.max > 0 && `Pagos pela Goialli: ${faixa(o.goialli)}.`,
+                o.fabrica.max > 0 && `Feitos na fábrica: ${faixa(o.fabrica)}.`,
+                'Esses itens não saem do caixa do Armário.',
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : 'Todos os itens pagos pelo Armário.'
+        }
         acoes={
           <>
             <button className="btn" onClick={adicionar}>+ item</button>
@@ -65,7 +76,7 @@ export default function Orcamento() {
         }
       >
         <div className="xl:overflow-x-auto">
-        <div className="xl:min-w-[62rem]">
+        <div className="xl:min-w-[64rem]">
         <div className={`hidden ${COLS} gap-2 border-b border-slate-200 px-1 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500 xl:grid`}>
           <span>Item</span><span className="text-right">Qtd</span><span className="text-right">Preço mín.</span><span className="text-right">Preço máx.</span><span>Mês</span><span>Quem paga</span><span>Pagamento</span><span>Parcelas</span><span className="text-right">Total mín. / máx.</span><span></span>
         </div>
@@ -78,7 +89,7 @@ export default function Orcamento() {
             <div
               key={it.id}
               className={`grid grid-cols-2 gap-2 rounded-xl border p-2 sm:grid-cols-4 ${COLS_XL} xl:items-center xl:rounded-none xl:border-0 xl:border-b xl:border-slate-100 xl:px-1 xl:py-1 ${
-                it.pagador === 'goialli' ? 'border-s3/40 bg-s3/5' : 'border-slate-200'
+                it.pagador === 'goialli' ? 'border-s3/40 bg-s3/5' : it.pagador === 'fabrica' ? 'border-dourado/50 bg-dourado-claro/40' : 'border-slate-200'
               }`}
             >
               <div className="col-span-2 flex items-center gap-2 sm:col-span-4 xl:col-span-1">
@@ -87,6 +98,7 @@ export default function Orcamento() {
                 </div>
                 {it.aOrcar && <span className="shrink-0 rounded bg-amber-100 px-1.5 text-[11px] font-medium text-amber-800">a orçar</span>}
                 {it.pagador === 'goialli' && <span className="shrink-0 rounded bg-s3/15 px-1.5 text-[11px] font-medium text-emerald-800">Goialli</span>}
+                {it.pagador === 'fabrica' && <span className="shrink-0 rounded bg-amber-100 px-1.5 text-[11px] font-medium text-amber-800">Fábrica</span>}
                 <div className="xl:hidden">{apagar}</div>
               </div>
               <Rot t="Qtd"><NumInput ariaLabel="Quantidade" value={it.qtd} onChange={(v) => setItem(it.id, { qtd: v })} /></Rot>
@@ -97,6 +109,7 @@ export default function Orcamento() {
                 <select aria-label="Quem paga" className="campo campo-texto" value={it.pagador} onChange={(e) => setItem(it.id, { pagador: e.target.value as ItemOrcamento['pagador'] })}>
                   <option value="armario">Armário</option>
                   <option value="goialli">Goialli</option>
+                  <option value="fabrica">Feito na fábrica</option>
                 </select>
               </Rot>
               <Rot t="Pagamento">

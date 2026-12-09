@@ -179,3 +179,18 @@ describe('Adiantamento mínimo por período', () => {
     expect(r3.menorCaixaHorizonte).toBeLessThan(0)
   })
 })
+
+describe('Item feito na fábrica', () => {
+  it('não entra no subtotal do Armário nem no fluxo, e soma à parte', () => {
+    const base = cenarioB()
+    const c: Cenario = { ...base, orcamento: base.orcamento.map((i) => (i.id === 'prateleiras' ? { ...i, pagador: 'fabrica' as const } : i)) }
+    const o0 = resumoOrcamento(base)
+    const o1 = resumoOrcamento(c)
+    expect(o1.fabrica.max).toBeCloseTo(16000, 2)
+    expect(o0.subtotal.max - o1.subtotal.max).toBeCloseTo(16000, 2)
+    expect(o1.goialli.max).toBeCloseTo(o0.goialli.max, 2)
+    const eq0 = simularFluxo(base).linhas.reduce((s, l) => s + l.equipamentos, 0)
+    const eq1 = simularFluxo(c).linhas.reduce((s, l) => s + l.equipamentos, 0)
+    expect(eq0 - eq1).toBeCloseTo(16000, 2)
+  })
+})

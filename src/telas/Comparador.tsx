@@ -30,6 +30,7 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
     { rotulo: 'Dinheiro da Goialli/Jalles', v: ({ c }) => `${brl(totalLiberado(c.premissas))}${c.premissas.investidorAtivo ? ' (capital)' : ''}` },
     { rotulo: 'Equipamentos (Armário, cotação do fluxo)', v: ({ r }) => brl(r.linhas.reduce((s, l) => s + l.equipamentos, 0)) },
     { rotulo: 'Pago pela Goialli (orçamento)', v: ({ o }) => brl(o.goialli.max) },
+    ...(res.some(({ o }) => o.fabrica.max > 0) ? [{ rotulo: 'Feito na fábrica (orçamento)', v: ({ o }: (typeof res)[number]) => brl(o.fabrica.max) }] : []),
     ...[0, 1].map((k) => ({ rotulo: `Faturamento ${res[0]?.r.faturamentoPorAno[k]?.ano ?? ''}`, v: ({ r }: (typeof res)[number]) => brl(r.faturamentoPorAno[k]?.valor ?? 0) })),
     { rotulo: 'Quitação', v: ({ c, r }) => (c.premissas.investidorAtivo ? 'não se aplica' : r.quitacao ? rotuloMes(r.quitacao, c.premissas.anoInicio) : 'não quita') },
     { rotulo: `Caixa em ${rotuloMes(12, res[0]?.c.premissas.anoInicio)}`, v: ({ r }) => <R v={r.caixaFimPrimeiroAno} /> },

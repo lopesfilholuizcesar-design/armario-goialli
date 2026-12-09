@@ -83,7 +83,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
       l.totalMin,
       l.totalMax,
       rotuloMes(l.mes, c.premissas.anoInicio),
-      l.pagador === 'armario' ? 'Armário' : 'Goialli',
+      l.pagador === 'armario' ? 'Armário' : l.pagador === 'goialli' ? 'Goialli' : 'Feito na fábrica',
       l.forma === 'pix' ? 'Pix/dinheiro' : 'Cartão',
       l.parcelas,
       l.operacional ? 'Operação (calculado)' : 'Equipamento',
@@ -94,6 +94,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
   tot(`Reserva (${c.premissas.reservaOrcamentoPct}%)`, o.reserva)
   tot('Total (Armário)', o.total)
   tot('Pago pela Goialli', o.goialli)
+  tot('Feito na fábrica', o.fabrica)
   tot(`Total de ${rotuloMes(1, c.premissas.anoInicio)}`, o.primeiroMes)
   tot(`Sai do caixa em ${rotuloMes(1, c.premissas.anoInicio)}`, o.saidaPrimeiroMes)
   tot('Sobra da primeira parcela', o.sobraPrimeiraParcela)

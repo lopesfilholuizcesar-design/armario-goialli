@@ -1,4 +1,5 @@
-export type Pagador = 'armario' | 'goialli'
+/** Quem arca com o item: Armário (sai do caixa), Goialli (paga) ou feito na fábrica (não sai do caixa do Armário). */
+export type Pagador = 'armario' | 'goialli' | 'fabrica'
 export type Forma = 'pix' | 'cartao'
 export type Cotacao = 'min' | 'max' | 'media'
 

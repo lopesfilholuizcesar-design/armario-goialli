@@ -124,6 +124,8 @@ export interface ResumoOrcamento {
   linhas: LinhaOrcamento[]
   subtotal: Faixa
   goialli: Faixa
+  /** Itens feitos na fábrica (não saem do caixa do Armário). */
+  fabrica: Faixa
   reserva: Faixa
   total: Faixa
   primeiroMes: Faixa
@@ -142,6 +144,7 @@ export function resumoOrcamento(c: Cenario): ResumoOrcamento {
   })
   const subtotal = soma((l) => l.pagador === 'armario')
   const goialli = soma((l) => l.pagador === 'goialli')
+  const fabrica = soma((l) => l.pagador === 'fabrica')
   const r = p.reservaOrcamentoPct / 100
   const reserva = { min: subtotal.min * r, max: subtotal.max * r }
   const total = { min: subtotal.min + reserva.min, max: subtotal.max + reserva.max }
@@ -154,6 +157,7 @@ export function resumoOrcamento(c: Cenario): ResumoOrcamento {
     linhas,
     subtotal,
     goialli,
+    fabrica,
     reserva,
     total,
     primeiroMes,
