@@ -41,7 +41,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
   const fluxo: Celula[][] = [['Mês', ...cols.map((x) => x.rotulo)]]
   for (const l of r.linhas) fluxo.push([l.rotulo, ...cols.map((x) => x.valor(l))])
   const ult = r.linhas[r.linhas.length - 1]
-  fluxo.push(['Total / final', ...cols.map((x) => (x.soma ? r.linhas.reduce((s, l) => s + x.valor(l), 0) : x.valor(ult)))])
+  fluxo.push([`Total / ${ult.rotulo}`, ...cols.map((x) => (x.soma ? r.linhas.reduce((s, l) => s + x.valor(l), 0) : x.valor(ult)))])
   const wsF = XLSX.utils.aoa_to_sheet(fluxo)
   formatar(wsF, fluxo, (ci, ri) => (ri === 0 ? null : cols[ci - 1]?.t ? FMT_T : FMT_RS))
   wsF['!cols'] = [{ wch: 14 }, ...cols.map(() => ({ wch: 16 }))]

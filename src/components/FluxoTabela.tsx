@@ -76,7 +76,7 @@ export function FluxoTabela({ r, investidor = false }: { r: ResultadoFluxo; inve
         </tbody>
         <tfoot>
           <tr>
-            <td className="fixa">Total / final</td>
+            <td className="fixa">Total / {ultima.rotulo}</td>
             {cols.map((c) => {
               const v = c.soma ? r.linhas.reduce((s, l) => s + c.valor(l), 0) : c.valor(ultima)
               return (
