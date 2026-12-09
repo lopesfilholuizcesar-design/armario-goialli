@@ -1,5 +1,4 @@
 import {
-  aluguelMensal,
   custoEquipe,
   custoSubstratoKg,
   energiaArmario,
