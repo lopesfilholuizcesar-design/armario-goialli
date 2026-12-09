@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Alternar, Card, NumCampo, NumInput, Nota, Rolavel, TituloTela } from '../components/ui'
+import { Alternar, Card, NumCampo, NumInput, Nota, R, Rolavel, Segmentado, TituloTela } from '../components/ui'
 import { custoVariavelPorKg, equipeOutrosMensal } from '../engine/derivados'
 import { simularFluxo } from '../engine/fluxo'
 import { brl, num, rotuloMes } from '../engine/formato'
@@ -15,11 +15,14 @@ export default function Negociacao() {
   const [alvo, setAlvo] = useState(10000)
   const [comWinston, setComWinston] = useState(true)
   const [passo, setPasso] = useState(1000)
+  const [ateMes, setAteMes] = useState(24)
   const o = { incluirWinston: comWinston }
 
   const quitacaoCom = (preco: number | null) => (preco === null ? null : simularFluxo({ ...ativo, premissas: { ...p, preco } }).quitacao)
 
-  const adiant = useMemo(() => [0, 30].map((d) => adiantamentoMinimo(ativo, d, passo)), [ativo, passo])
+  const ate = Math.min(ateMes, p.mesesHorizonte)
+  const adiant = useMemo(() => [0, 30].map((d) => adiantamentoMinimo(ativo, d, passo, ate)), [ativo, passo, ate])
+  const algumFalta = ate < p.mesesHorizonte && adiant.some((a) => a && a.menorCaixaHorizonte < -0.5)
 
   return (
     <div className="space-y-4">
@@ -90,10 +93,20 @@ export default function Negociacao() {
 
       <Card
         titulo="Adiantamento mínimo"
-        subtitulo="Menor valor liberado de uma vez em janeiro que mantém o caixa ≥ 0 em todos os meses (busca binária)."
+        subtitulo={`Menor valor liberado de uma vez em janeiro que mantém o caixa ≥ 0 de ${rotuloMes(1, p.anoInicio)} a ${rotuloMes(ate, p.anoInicio)} (busca binária).`}
       >
-        <div className="mb-3 w-48">
-          <NumCampo rotulo="Arredondar para cima em" prefixo="R$" value={passo} onChange={setPasso} casas={0} />
+        <div className="mb-3 flex flex-wrap items-end gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-slate-600">Cobrir o caixa por</span>
+            <Segmentado
+              opcoes={[3, 6, 12, 24].filter((m) => m <= p.mesesHorizonte).map((m) => ({ valor: m, rotulo: `${m} meses` }))}
+              valor={ateMes}
+              onChange={setAteMes}
+            />
+          </div>
+          <div className="w-48">
+            <NumCampo rotulo="Arredondar para cima em" prefixo="R$" value={passo} onChange={setPasso} casas={0} />
+          </div>
         </div>
         <Rolavel>
           <table className="tabela">
@@ -103,7 +116,8 @@ export default function Negociacao() {
                 <th>Mínimo exato</th>
                 <th>Mínimo arredondado</th>
                 <th>Quitação</th>
-                <th>Menor caixa</th>
+                <th>Menor caixa até {rotuloMes(ate, p.anoInicio)}</th>
+                {ate < p.mesesHorizonte && <th>Menor caixa em {p.mesesHorizonte} meses</th>}
               </tr>
             </thead>
             <tbody>
@@ -116,18 +130,30 @@ export default function Negociacao() {
                       <td className="font-semibold text-verde">{brl(a.arredondado)}</td>
                       <td>{a.quitacao ? rotuloMes(a.quitacao, p.anoInicio) : 'não quita'}</td>
                       <td>{brl(a.menorCaixa)}</td>
+                      {ate < p.mesesHorizonte && (
+                        <td className={a.menorCaixaHorizonte < -0.5 ? 'font-semibold' : ''}>
+                          <R v={a.menorCaixaHorizonte} />{' '}
+                          <span className="text-xs text-slate-500">({rotuloMes(a.menorCaixaHorizonteMes, p.anoInicio)})</span>
+                        </td>
+                      )}
                     </>
                   ) : (
-                    <td colSpan={4}>Nem R$ 100 milhões mantêm o caixa positivo.</td>
+                    <td colSpan={5}>Nem R$ 100 milhões mantêm o caixa positivo.</td>
                   )}
                 </tr>
               ))}
             </tbody>
           </table>
         </Rolavel>
+        {algumFalta && (
+          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-900">
+            Atenção: com o mínimo para {ate} meses, o caixa fica negativo mais adiante (coluna em vermelho). Esse valor só paga o começo; para
+            atravessar os {p.mesesHorizonte} meses, veja o mínimo com “{p.mesesHorizonte} meses”.
+          </p>
+        )}
         <div className="mt-3">
           <Nota>
-            Usa o cenário ativo (preço R$ {num(p.preco, 2)}, equipe e outros {brl(equipeOutrosMensal(p))}, equipamentos pagos pelo Armário na
+            O mínimo deixa o caixa em R$ 0 no mês mais apertado, sem folga para imprevistos. Usa o cenário ativo (preço R$ {num(p.preco, 2)}, equipe e outros {brl(equipeOutrosMensal(p))}, equipamentos pagos pelo Armário na
             cotação {p.cotacao === 'max' ? 'máxima' : p.cotacao === 'min' ? 'mínima' : 'média'}), troca o calendário por uma liberação única em
             janeiro, sem a reserva, e mantém o abatimento de {num(p.abatimentoPct)}% a partir de {rotuloMes(p.mesInicioAbatimento, p.anoInicio)}.
             Para reproduzir a referência, ative o cenário B.

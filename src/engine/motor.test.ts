@@ -168,3 +168,14 @@ describe('formato brasileiro', () => {
     expect(lerNumero('R$ 13.000')).toBe(13000)
   })
 })
+
+describe('Adiantamento mínimo por período', () => {
+  it('cenário B, notas em 30 dias: 3 meses pedem menos que 24, mas o caixa fica negativo depois', () => {
+    const r3 = adiantamentoMinimo(cenarioB(), 30, 1000, 3)!
+    const r24 = adiantamentoMinimo(cenarioB(), 30, 1000, 24)!
+    expect(r3.arredondado).toBe(66000)
+    expect(r24.arredondado).toBe(80000)
+    expect(r3.menorCaixa).toBeGreaterThanOrEqual(0)
+    expect(r3.menorCaixaHorizonte).toBeLessThan(0)
+  })
+})

@@ -377,6 +377,17 @@ export default function Premissas() {
         <div className="grid gap-x-6 sm:grid-cols-2">
           <Alternar rotulo="Goialli fornece os funcionários" valor={p.goialliForneceFuncionarios} onChange={set('goialliForneceFuncionarios')} ajuda={`equipe: ${brl(p.equipeGoialli.reduce((s, m) => s + m.salario, 0))} em vez de ${brl(p.equipeOriginal.reduce((s, m) => s + m.salario, 0))}`} />
           <Alternar rotulo="Goialli paga a energia" valor={p.goialliPagaEnergia} onChange={set('goialliPagaEnergia')} ajuda="se desligado, a energia mensal entra em “equipe e outros”" />
+          <Alternar
+            rotulo="Goialli paga os demais equipamentos"
+            valor={ativo.orcamento.filter((i) => !i.chave).length > 0 && ativo.orcamento.filter((i) => !i.chave).every((i) => i.pagador === 'goialli')}
+            onChange={(v) =>
+              atualizarAtivo((c) => ({
+                ...c,
+                orcamento: c.orcamento.map((i) => (i.chave ? i : { ...i, pagador: v ? 'goialli' : 'armario' })),
+              }))
+            }
+            ajuda="ar-condicionado, umidificadores, BOD, prateleiras, flow hoods, mesa, balanças e caixas"
+          />
           {[
             ['transporte', 'Goialli paga o transporte dos containers'],
             ['energia', 'Goialli paga a instalação de energia'],
