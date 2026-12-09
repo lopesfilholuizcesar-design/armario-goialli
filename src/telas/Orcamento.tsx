@@ -61,7 +61,7 @@ export default function Orcamento() {
           o.goialli.max > 0 || o.fabrica.max > 0
             ? [
                 o.goialli.max > 0 && `Pagos pela Goialli: ${faixa(o.goialli)}.`,
-                o.fabrica.max > 0 && `Feitos na fábrica: ${faixa(o.fabrica)}.`,
+                o.fabrica.max > 0 && `Feitos na fábrica da Goialli: ${faixa(o.fabrica)}.`,
                 'Esses itens não saem do caixa do Armário.',
               ]
                 .filter(Boolean)

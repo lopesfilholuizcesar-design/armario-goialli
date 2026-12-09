@@ -69,14 +69,31 @@ export default function Potencial() {
   })
   const devolvido = accA
   const saldoFinal = rA.linhas[rA.linhas.length - 1]?.saldoAdiantamento ?? 0
-  const orc = resumoOrcamento(ativo).goialli
-  const equipGoialli = p.cotacao === 'min' ? orc.min : p.cotacao === 'max' ? orc.max : (orc.min + orc.max) / 2
+  const resumo = resumoOrcamento(ativo)
+  const naCotacao = (f: { min: number; max: number }) => (p.cotacao === 'min' ? f.min : p.cotacao === 'max' ? f.max : (f.min + f.max) / 2)
+  const equipGoialli = naCotacao(resumo.goialli)
+  const fabrica = naCotacao(resumo.fabrica)
+  const itensFabrica = ativo.orcamento.filter((i) => i.pagador === 'fabrica').map((i) => i.nome.toLowerCase())
   const equipeOriginal = p.equipeOriginal.reduce((a, x) => a + x.salario, 0)
   const contrapartidas = [
     equipGoialli > 0 && `paga equipamentos e instalações no valor de ${brl(equipGoialli)} (orçamento)`,
+    fabrica > 0 && `faz na fábrica: ${itensFabrica.length > 1 ? `${itensFabrica.slice(0, -1).join(', ')} e ${itensFabrica[itensFabrica.length - 1]}` : itensFabrica[0]}, no valor de ${brl(fabrica)} (orçamento)`,
     p.goialliForneceFuncionarios && `fornece os funcionários: a equipe paga pelo Armário cai de ${brl(equipeOriginal)} para ${brl(custoEquipe(p))} por mês`,
     p.goialliPagaEnergia && 'paga a energia',
   ].filter(Boolean) as string[]
+
+  const listaContrapartidas = (titulo: string) =>
+    contrapartidas.length > 0 && (
+      <div className="mt-3 text-sm text-slate-700">
+        <p className="font-medium text-verde">{titulo}</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          {contrapartidas.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <p className="mt-1">Em troca, compra o cogumelo a R$ {num(p.preco, 2)}/kg.</p>
+      </div>
+    )
 
   return (
     <div className="space-y-4">
@@ -121,6 +138,7 @@ export default function Potencial() {
             também continua dono de {num(p.investidorPct)}% da empresa e do caixa.
           </Nota>
         </div>
+        {listaContrapartidas('Além do capital, a Goialli:')}
       </Card>
 
       <Card titulo="Sócio × adiantamento" subtitulo={`O mesmo ${brl(capital)} de dois jeitos.`}>
@@ -175,17 +193,7 @@ export default function Potencial() {
         <div className="mt-4">
           <GraficoPotencial dados={dadosA} capital={capital} titulo="O que volta para a Goialli, mês a mês" rotuloMensal="Abatimento do mês" rotuloAcumulado="Acumulado devolvido" rotuloCapital="adiantamento" />
         </div>
-        {contrapartidas.length > 0 && (
-          <div className="mt-3 text-sm text-slate-700">
-            <p className="font-medium text-verde">Além do adiantamento, a Goialli:</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5">
-              {contrapartidas.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-            <p className="mt-1">Em troca, compra o cogumelo a R$ {num(p.preco, 2)}/kg.</p>
-          </div>
-        )}
+        {listaContrapartidas('Além do adiantamento, a Goialli:')}
       </Card>
       )}
 
