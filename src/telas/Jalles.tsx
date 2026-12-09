@@ -52,7 +52,7 @@ export default function Jalles() {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi rotulo={`${nome} recebe em ${p.mesesHorizonte} meses`} valor={brl(jalles.total)} detalhe={`+ ${brl(jalles.parteCaixaFinal)} do caixa final`} tom="destaque" />
+        <Kpi rotulo={`${nome} recebe em ${p.mesesHorizonte} meses`} valor={brl(jalles.total)} detalhe={`+ ${brl(jalles.parteCaixaFinal)} do caixa em ${rot(p.mesesHorizonte)}`} tom="destaque" />
         <Kpi rotulo={`Retorno sobre o capital`} valor={capital > 0 ? `${num((jalles.totalComCaixa / capital) * 100, 0)}%` : '—'} detalhe="recebido + parte do caixa" />
         <Kpi rotulo={`Caixa em ${rot(Math.min(12, p.mesesHorizonte))}`} valor={<R v={rJ.caixaFimPrimeiroAno} />} detalhe={`com adiantamento: ${brl(rA.caixaFimPrimeiroAno)}`} />
         <Kpi rotulo="Menor caixa" valor={<R v={rJ.menorCaixa.valor} />} detalhe={`em ${rot(rJ.menorCaixa.n)}`} tom={rJ.menorCaixa.valor < 0 ? 'alerta' : 'normal'} />

@@ -59,7 +59,7 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
             com o cenário de adiantamento. <L id="jalles">Abrir</L>
           </Item>
           <Item t="8. Comparar cenários">
-            Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado, com o recebido por sócio, a parte de cada um no caixa final e
+            Cria, duplica, renomeia, ativa e exclui cenários. Até 3 lado a lado, com o recebido por sócio, a parte de cada um no caixa de dez/28 (último mês) e
             o total. <L id="comparador">Abrir</L>
           </Item>
           <Item t="9. Negociação">

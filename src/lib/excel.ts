@@ -57,7 +57,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
       ...anos.map((a) => `Média/mês ${a}`),
       `Por mês desde ${rotuloMes(r.mesAposWinston, c.premissas.anoInicio)}`,
       'Total recebido',
-      'Parte do caixa final',
+      `Parte do caixa em ${rotuloMes(c.premissas.mesesHorizonte, c.premissas.anoInicio)}`,
       'Total + caixa',
     ],
   ]

@@ -32,7 +32,7 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
     ...[0, 1].map((k) => ({ rotulo: `Faturamento ${res[0]?.r.faturamentoPorAno[k]?.ano ?? ''}`, v: ({ r }: (typeof res)[number]) => brl(r.faturamentoPorAno[k]?.valor ?? 0) })),
     { rotulo: 'Quitação', v: ({ c, r }) => (c.premissas.investidorAtivo ? 'não se aplica' : r.quitacao ? rotuloMes(r.quitacao, c.premissas.anoInicio) : 'não quita') },
     { rotulo: `Caixa em ${rotuloMes(12, res[0]?.c.premissas.anoInicio)}`, v: ({ r }) => <R v={r.caixaFimPrimeiroAno} /> },
-    { rotulo: 'Caixa no fim', v: ({ r }) => <R v={r.caixaFinal} /> },
+    { rotulo: `Caixa em ${rotuloMes(res[0]?.c.premissas.mesesHorizonte ?? 24, res[0]?.c.premissas.anoInicio)}`, v: ({ r }) => <R v={r.caixaFinal} /> },
     { rotulo: 'Menor caixa', v: ({ c, r }) => <><R v={r.menorCaixa.valor} /> <span className="text-xs text-slate-500">({rotuloMes(r.menorCaixa.n, c.premissas.anoInicio)})</span></> },
     { rotulo: 'Sócios por mês (regime)', v: ({ r }) => brl(r.divididoAposWinston) },
     { rotulo: 'Total dos sócios', v: ({ r }) => <b>{brl(r.totalDividido)}</b> },
@@ -127,7 +127,7 @@ export default function Comparador({ ir }: { ir: (id: string) => void }) {
             </Rolavel>
           </Card>
 
-          <Card titulo="Por sócio" subtitulo="Recebido em 24 meses + parte do caixa no fim (caixa final × participação).">
+          <Card titulo="Por sócio" subtitulo={`Recebido em 24 meses + parte do caixa em ${rotuloMes(res[0]?.c.premissas.mesesHorizonte ?? 24, res[0]?.c.premissas.anoInicio)} (caixa × participação).`}>
             <Rolavel>
               <table className="tabela">
                 <thead>

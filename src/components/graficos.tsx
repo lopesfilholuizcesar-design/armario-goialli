@@ -132,10 +132,13 @@ export interface SerieComparacao {
 }
 
 export function GraficoComparacao({ series }: { series: SerieComparacao[] }) {
+  const ls = series[0]?.r.linhas ?? []
+  const mes12 = ls[Math.min(12, ls.length) - 1]?.rotulo ?? 'dez/27'
+  const mesFim = ls[ls.length - 1]?.rotulo ?? 'fim'
   const metricas: { rotulo: string; f: (r: ResultadoFluxo) => number }[] = [
     { rotulo: 'Sócios (24 meses)', f: (r) => r.totalDividido },
-    { rotulo: 'Caixa no fim', f: (r) => r.caixaFinal },
-    { rotulo: 'Caixa dez/27', f: (r) => r.caixaFimPrimeiroAno },
+    { rotulo: `Caixa ${mes12}`, f: (r) => r.caixaFimPrimeiroAno },
+    { rotulo: `Caixa ${mesFim}`, f: (r) => r.caixaFinal },
     { rotulo: 'Menor caixa', f: (r) => r.menorCaixa.valor },
   ]
   const dados = metricas.map((m) => {
