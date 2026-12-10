@@ -6,6 +6,7 @@ import { mesTipico, pontoEquilibrioT, precoMinimo } from './mesTipico'
 import { adiantamentoMinimo } from './negociacao'
 import { resumoOrcamento } from './orcamento'
 import { capacidade } from './capacidade'
+import { faturamentoProdutos } from './produtos'
 import { cenarioA, cenarioB, cenarioC } from './padrao'
 import type { Cenario } from './tipos'
 
@@ -192,5 +193,20 @@ describe('Item feito na fábrica', () => {
     const eq0 = simularFluxo(base).linhas.reduce((s, l) => s + l.equipamentos, 0)
     const eq1 = simularFluxo(c).linhas.reduce((s, l) => s + l.equipamentos, 0)
     expect(eq0 - eq1).toBeCloseTo(16000, 2)
+  })
+})
+
+describe('Faturamento dos produtos', () => {
+  it('unidades e faturamento pelo mix e pelos preços', () => {
+    const mix = cenarioA().premissas.mix
+    const f = faturamentoProdutos(mix, 5.9)
+    expect(f.itens[0].unidades).toBeCloseTo((5900 * 0.6) / 0.11, 6)
+    expect(f.itens[1].unidades).toBeCloseTo((5900 * 0.3) / 0.25, 6)
+    expect(f.itens[2].unidades).toBeCloseTo((5900 * 0.1) / 1.4, 6)
+    expect(f.total).toBeCloseTo(f.itens.reduce((s, i) => s + i.unidades * i.preco, 0), 6)
+    expect(f.porKg).toBeCloseTo(f.total / 5900, 9)
+    // preços padrão ≈ referência de R$ 52,98 por kg
+    expect(Math.abs(f.porKg - 52.98)).toBeLessThan(0.1)
+    expect(faturamentoProdutos(mix, 0).total).toBe(0)
   })
 })

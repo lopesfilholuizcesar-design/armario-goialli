@@ -117,6 +117,7 @@ export async function exportarExcel(c: Cenario, r: ResultadoFluxo, tituloFluxo =
     ['Custo variável (R$/kg de cogumelo)', custoVariavelPorKg(p)],
     ['Equipe e outros (R$/mês)', equipeOutrosMensal(p)],
     [NOME_WINSTON, `${p.winstonParcelas} × R$ ${p.winstonValor} a partir de ${rotuloMes(p.winstonMesInicio, p.anoInicio)}`],
+    ['Preço por unidade (pouch / lata / balde 1 kg)', `R$ ${p.mix.pouchPreco} / R$ ${p.mix.lataPreco} / R$ ${p.mix.baldePreco}`],
     ['Rampa (t)', `${p.rampa.join(' / ')} e ${p.producaoRegime} t/mês depois`],
     [investidor ? 'Capital' : 'Liberações', p.liberacoes.map((l) => `${rotuloMes(l.mes, p.anoInicio)}: R$ ${l.valor}`).join('; ')],
     ...(MODO_JALLES

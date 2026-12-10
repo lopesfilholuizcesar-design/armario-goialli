@@ -47,6 +47,11 @@ export default function Guia({ ir }: { ir: (id: string) => void }) {
             contrapartidas da Goialli. Se ele é sócio (cenário C): quanto recebe por mês e em 24 meses, parte do caixa e quando o capital
             volta. Nos dois casos, o que a Goialli compra de cogumelo e quanto fatura com os produtos. <L id="potencial">Abrir</L>
           </Item>
+          <Item t="Produtos · R$ (botão à direita)">
+            Abre um painel pela direita, em qualquer tela: toneladas de cogumelo por mês (campo e barra deslizante), preço por unidade do
+            pouch 80 g, da lata ~180 g e do balde 1 kg para restaurante, e o mix de cada um. Mostra unidades, faturamento por produto, total
+            por mês e por ano, e quanto disso é o cogumelo pago ao Armário. Preços e mix ficam salvos no cenário.
+          </Item>
           <Item t="Premissas">
             Todos os parâmetros do cenário ativo: produção, venda, custos, equipe, adiantamento{MODO_JALLES ? '' : ', sócios'} e contrapartidas da
             Goialli.{' '}

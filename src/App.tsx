@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useApp } from './state/store'
 import { BotaoConfirmar } from './components/ui'
+import { PainelProdutos } from './components/PainelProdutos'
 import Painel from './telas/Painel'
 import Premissas from './telas/Premissas'
 import Orcamento from './telas/Orcamento'
@@ -47,6 +48,8 @@ export default function App() {
   const app = useApp()
   const [tela, setTela] = useState(telaDoHash)
   const [menu, setMenu] = useState(false)
+  const [produtos, setProdutos] = useState(false)
+  const fecharProdutos = useCallback(() => setProdutos(false), [])
   const [aviso, setAviso] = useState<string | null>(null)
   const [texto, setTexto] = useState<null | { modo: 'copiar' | 'colar'; valor: string }>(null)
   const arquivo = useRef<HTMLInputElement>(null)
@@ -262,6 +265,17 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={() => setProdutos(true)}
+        aria-label="Abrir faturamento dos produtos"
+        className="fixed bottom-4 right-4 z-40 rounded-full bg-dourado px-4 py-2.5 text-sm font-bold text-verde shadow-lg hover:brightness-105 lg:bottom-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:rounded-l-xl lg:rounded-r-none lg:px-2 lg:py-4 lg:[writing-mode:vertical-rl]"
+        style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        Produtos · R$
+      </button>
+      <PainelProdutos aberto={produtos} fechar={fecharProdutos} />
 
       {aviso && (
         <div className="fixed inset-x-0 bottom-4 z-50 mx-auto w-fit max-w-[90vw] rounded-xl bg-verde px-4 py-2 text-sm text-white shadow-lg">

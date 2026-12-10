@@ -22,6 +22,10 @@ Aplicativo web para planejar e simular a parceria entre o **Armário dos Cogumel
 | 9 | Negociação | Preço mínimo por kg (empate e com sobra-alvo) e adiantamento mínimo (busca binária), com o mês de quitação |
 | 10 | Guia | Explicação de cada tela e premissa |
 
+O botão **Produtos · R$** (à direita no computador, embaixo à direita no celular) abre um painel com as
+toneladas por mês, o preço de pouch, lata e balde 1 kg para restaurante e o faturamento dos produtos.
+Os preços padrão (R$ 6,50, R$ 12,20 e R$ 40,00) são estimativas que dão ≈ R$ 52,95 por kg de cogumelo.
+
 ## Resultados de referência (testes automatizados)
 
 `npm test` roda 28 testes (Vitest) em `src/engine/motor.test.ts`, incluindo:

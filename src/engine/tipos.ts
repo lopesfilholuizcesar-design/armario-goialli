@@ -53,6 +53,10 @@ export interface Mix {
   lataKg: number
   baldePct: number
   baldeKg: number
+  /** Preço de venda de cada unidade pela Goialli (R$). */
+  pouchPreco: number
+  lataPreco: number
+  baldePreco: number
 }
 
 export interface Premissas {

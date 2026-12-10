@@ -30,7 +30,18 @@ export function premissasPadrao(): Premissas {
     royaltiesAtivo: false,
     royaltiesPct: 5,
     receitaGoialliPorKg: 52.98,
-    mix: { pouchPct: 60, pouchKg: 0.11, lataPct: 30, lataKg: 0.25, baldePct: 10, baldeKg: 1.4 },
+    mix: {
+      pouchPct: 60,
+      pouchKg: 0.11,
+      lataPct: 30,
+      lataKg: 0.25,
+      baldePct: 10,
+      baldeKg: 1.4,
+      // estimativas: com o mix padrão dão ≈ R$ 52,95 por kg de cogumelo (referência: R$ 52,98)
+      pouchPreco: 6.5,
+      lataPreco: 12.2,
+      baldePreco: 40,
+    },
 
     custoSaco: 1.0,
     custoSpawn: 0.25,
